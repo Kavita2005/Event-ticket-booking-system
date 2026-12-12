@@ -15,3 +15,11 @@ export const eventDetails = z.object({
   ticketPrice: z.number().min(0).max(10_000_000).multipleOf(0.01),
   seatsAvailable: z.number().int().min(0).max(1_000_000),
 });
+
+export const eventChanges = eventDetails
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0, 'Provide at least one field to update');
+
+export const seatAddition = z.object({
+  seats: z.number('Seats must be a number').int('Seats must be a whole number').min(1).max(1_000_000),
+});

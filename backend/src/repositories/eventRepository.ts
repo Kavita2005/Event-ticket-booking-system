@@ -15,6 +15,10 @@ const toParams = ({ ticketPrice, ...details }: EventDetails) => ({
 export class EventRepository {
   constructor(private readonly db: Db) {}
 
+  findById(id: number): Event | undefined {
+    return this.select('id = ?', [id])[0];
+  }
+
   findByCode(code: string): Event | undefined {
     return this.select('code = ?', [code])[0];
   }
@@ -31,6 +35,27 @@ export class EventRepository {
       )
       .run(toParams(details));
     return { id: Number(lastInsertRowid), ...details };
+  }
+
+  update(event: Event): Event {
+    const { id, ...details } = event;
+    this.db
+      .prepare(
+        `UPDATE events SET code = @code, name = @name, venue = @venue, category = @category,
+           starts_at = @startsAt, price_paise = @pricePaise, seats_available = @seatsAvailable
+         WHERE id = @id`,
+      )
+      .run({ id, ...toParams(details) });
+    return event;
+  }
+
+  /** Relative update, so concurrent bookings are never overwritten. */
+  addSeats(id: number, seats: number): void {
+    this.db.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(seats, id);
+  }
+
+  softDelete(id: number, now: Date): void {
+    this.db.prepare('UPDATE events SET deleted_at = ? WHERE id = ?').run(now.toISOString(), id);
   }
 
   /** All reads go through here so that soft-deleted events can never leak out. */

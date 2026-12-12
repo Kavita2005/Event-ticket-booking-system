@@ -1,5 +1,5 @@
 import type { Event, EventDetails } from '../domain';
-import { conflict } from '../errors';
+import { conflict, notFound } from '../errors';
 import type { EventRepository } from '../repositories/eventRepository';
 
 export class EventService {
@@ -15,6 +15,29 @@ export class EventService {
 
   listUpcoming(): Event[] {
     return this.events.findUpcoming(this.clock());
+  }
+
+  get(id: number): Event {
+    const event = this.events.findById(id);
+    if (!event) throw notFound('Event not found');
+    return event;
+  }
+
+  update(id: number, changes: Partial<EventDetails>): Event {
+    const event = this.get(id);
+    if (changes.code) this.assertCodeIsFree(changes.code, id);
+    return this.events.update({ ...event, ...changes });
+  }
+
+  delete(id: number): void {
+    this.get(id);
+    this.events.softDelete(id, this.clock());
+  }
+
+  addSeats(id: number, seats: number): Event {
+    this.get(id);
+    this.events.addSeats(id, seats);
+    return this.get(id);
   }
 
   private assertCodeIsFree(code: string, ownerId?: number) {
