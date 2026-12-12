@@ -25,6 +25,9 @@ export interface EventFilters {
   maxPrice?: number;
 }
 
+/** An event counts as started from its exact start instant. */
+export const hasStarted = (startsAt: string, now: Date) => new Date(startsAt) <= now;
+
 /** Money is stored as whole paise so that totals never suffer floating point drift. */
 export const toPaise = (rupees: number) => Math.round(rupees * 100);
 export const toRupees = (paise: number) => paise / 100;

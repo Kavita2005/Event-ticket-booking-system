@@ -1,5 +1,5 @@
 import type { Transaction } from '../db/transaction';
-import type { Event, EventDetails, EventFilters } from '../domain';
+import { Event, EventDetails, EventFilters, hasStarted } from '../domain';
 import { conflict, notFound } from '../errors';
 import type { BookingRepository } from '../repositories/bookingRepository';
 import type { EventRepository } from '../repositories/eventRepository';
@@ -44,7 +44,7 @@ export class EventService {
     this.transaction(() => {
       const event = this.get(id);
       const now = this.clock();
-      if (new Date(event.startsAt) > now) this.bookings.cancelAllForEvent(id);
+      if (!hasStarted(event.startsAt, now)) this.bookings.cancelAllForEvent(id);
       this.events.softDelete(id, now);
     });
   }
