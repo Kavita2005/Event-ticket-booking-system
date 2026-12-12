@@ -1,3 +1,4 @@
+import type { SQLInputValue } from 'node:sqlite';
 import type { Db } from '../db/database';
 import { Event, EventDetails, EventFilters, toPaise, toRupees } from '../domain';
 
@@ -31,7 +32,7 @@ export class EventRepository {
   }
 
   search(filters: EventFilters): Event[] {
-    const clauses: [string, unknown][] = [
+    const clauses: [string, SQLInputValue | undefined][] = [
       ["name LIKE ? ESCAPE '\\'", filters.name && contains(filters.name)],
       ["venue LIKE ? ESCAPE '\\'", filters.venue && contains(filters.venue)],
       ['category = ?', filters.category],
@@ -43,7 +44,7 @@ export class EventRepository {
     const active = clauses.filter(([, value]) => value !== undefined);
     return this.select(
       active.map(([clause]) => clause).join(' AND ') || '1',
-      active.map(([, value]) => value),
+      active.map(([, value]) => value as SQLInputValue),
     );
   }
 
@@ -90,10 +91,10 @@ export class EventRepository {
   }
 
   /** All reads go through here so that soft-deleted events can never leak out. */
-  private select(where: string, params: unknown[]): Event[] {
+  private select(where: string, params: SQLInputValue[]): Event[] {
     const rows = this.db
       .prepare(`SELECT ${COLUMNS} FROM events WHERE deleted_at IS NULL AND ${where} ORDER BY starts_at, id`)
-      .all(...params) as Row[];
+      .all(...params) as unknown as Row[];
     return rows.map(toEvent);
   }
 }

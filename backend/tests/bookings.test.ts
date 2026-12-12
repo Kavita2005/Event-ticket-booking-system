@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bearer, createEvent, createTestContext, NOW, registerAdmin, registerUser, TestContext } from './helpers';
 
 const STARTS_AT = '2030-02-01T18:00:00.000Z';
@@ -70,6 +70,14 @@ describe('POST /api/events/:id/book', () => {
 
     expect(res.status).toBe(409);
     expect(res.body.error).toMatch(/already started/i);
+    expect(seatsLeft()).toBe(10);
+  });
+
+  it('gives the seats back if the booking record cannot be saved', async () => {
+    ctx.db.exec("CREATE TRIGGER fail BEFORE INSERT ON bookings BEGIN SELECT RAISE(ABORT, 'disk full'); END");
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect((await book({ tickets: 2 })).status).toBe(500);
     expect(seatsLeft()).toBe(10);
   });
 

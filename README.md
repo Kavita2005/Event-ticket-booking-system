@@ -3,14 +3,15 @@
 A full-stack application for browsing events, booking and cancelling tickets, and managing the
 event catalogue.
 
-- **Backend:** Node.js, TypeScript, Express 5, SQLite (`better-sqlite3`), JWT, Zod
+- **Backend:** Node.js, TypeScript, Express 5, SQLite (built into Node), JWT, Zod
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS 4, React Router
 - **Tests:** Vitest, Supertest, React Testing Library (83 backend + 20 frontend tests, see the
   [test report](docs/test-report.md))
 
 ## Running it locally
 
-You need Node.js 20.19 or newer (developed on Node 22).
+You need Node.js 22.13 or newer. Node 22 prints an "SQLite is an experimental feature"
+warning at startup; it is harmless.
 
 **1. Backend** (http://localhost:4000)
 

@@ -16,7 +16,7 @@ export class UserRepository {
   findByEmail(email: string): User | undefined {
     return this.db
       .prepare('SELECT id, name, email, password_hash AS passwordHash, role FROM users WHERE email = ?')
-      .get(email) as User | undefined;
+      .get(email) as unknown as User | undefined;
   }
 
   insert(user: Omit<User, 'id'>): User {

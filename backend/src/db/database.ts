@@ -1,6 +1,7 @@
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 
-export type Db = Database.Database;
+/** SQLite as built into Node, so installing needs no native compilation. */
+export type Db = DatabaseSync;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -40,9 +41,8 @@ CREATE INDEX IF NOT EXISTS bookings_by_user ON bookings (user_id);
 
 /** Opens (creating if necessary) the SQLite database at `path` and applies the schema. */
 export function openDatabase(path: string): Db {
-  const db = new Database(path);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
+  const db = new DatabaseSync(path);
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
   return db;
 }

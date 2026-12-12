@@ -43,14 +43,14 @@ export class BookingRepository {
   constructor(private readonly db: Db) {}
 
   findById(id: number): Booking | undefined {
-    const row = this.db.prepare(`${SELECT} WHERE b.id = ?`).get(id) as Row | undefined;
+    const row = this.db.prepare(`${SELECT} WHERE b.id = ?`).get(id) as unknown as Row | undefined;
     return row && toBooking(row);
   }
 
   findByUser(userId: number): Booking[] {
     const rows = this.db
       .prepare(`${SELECT} WHERE b.user_id = ? ORDER BY b.booked_at DESC, b.id DESC`)
-      .all(userId) as Row[];
+      .all(userId) as unknown as Row[];
     return rows.map(toBooking);
   }
 

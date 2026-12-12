@@ -5,5 +5,15 @@ export type Transaction = <T>(work: () => T) => T;
 
 export const transactionFor =
   (db: Db): Transaction =>
-  (work) =>
-    db.transaction(work)();
+  (work) => {
+    // IMMEDIATE takes the write lock up front, so reads inside `work` cannot go stale.
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = work();
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  };
