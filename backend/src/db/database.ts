@@ -24,6 +24,18 @@ CREATE TABLE IF NOT EXISTS events (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS events_live_code ON events (code) WHERE deleted_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES users (id),
+  event_id    INTEGER NOT NULL REFERENCES events (id),
+  tickets     INTEGER NOT NULL CHECK (tickets >= 1),
+  total_paise INTEGER NOT NULL,                 -- price at the time of booking x tickets
+  booked_at   TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled'))
+);
+
+CREATE INDEX IF NOT EXISTS bookings_by_user ON bookings (user_id);
 `;
 
 /** Opens (creating if necessary) the SQLite database at `path` and applies the schema. */

@@ -74,6 +74,17 @@ export class EventRepository {
     this.db.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(seats, id);
   }
 
+  /**
+   * Takes seats only if enough remain. The check and the write are one statement,
+   * so two bookings can never oversell an event.
+   */
+  reserveSeats(id: number, seats: number): boolean {
+    const { changes } = this.db
+      .prepare('UPDATE events SET seats_available = seats_available - ? WHERE id = ? AND seats_available >= ?')
+      .run(seats, id, seats);
+    return changes === 1;
+  }
+
   softDelete(id: number, now: Date): void {
     this.db.prepare('UPDATE events SET deleted_at = ? WHERE id = ?').run(now.toISOString(), id);
   }

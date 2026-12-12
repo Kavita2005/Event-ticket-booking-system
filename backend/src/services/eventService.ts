@@ -1,10 +1,14 @@
+import type { Transaction } from '../db/transaction';
 import type { Event, EventDetails, EventFilters } from '../domain';
 import { conflict, notFound } from '../errors';
+import type { BookingRepository } from '../repositories/bookingRepository';
 import type { EventRepository } from '../repositories/eventRepository';
 
 export class EventService {
   constructor(
     private readonly events: EventRepository,
+    private readonly bookings: BookingRepository,
+    private readonly transaction: Transaction,
     private readonly clock: () => Date,
   ) {}
 
@@ -35,9 +39,14 @@ export class EventService {
     return this.events.update({ ...event, ...changes });
   }
 
+  /** Bookings for an event that will now never happen are cancelled; past ones are history. */
   delete(id: number): void {
-    this.get(id);
-    this.events.softDelete(id, this.clock());
+    this.transaction(() => {
+      const event = this.get(id);
+      const now = this.clock();
+      if (new Date(event.startsAt) > now) this.bookings.cancelAllForEvent(id);
+      this.events.softDelete(id, now);
+    });
   }
 
   addSeats(id: number, seats: number): Event {
