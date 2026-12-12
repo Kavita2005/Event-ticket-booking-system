@@ -18,8 +18,8 @@ function Layout() {
     <>
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
-          <p className="mr-4 font-display text-2xl font-extrabold text-accent">Stubs</p>
-          <nav className="flex flex-1 flex-wrap gap-1">
+          <p className="mr-auto font-display sm:mr-4 text-2xl font-extrabold text-accent">Stubs</p>
+          <nav className="order-last flex w-full gap-1 sm:order-none sm:w-auto sm:flex-1">
             <NavLink to="/" end className={navClass}>Events</NavLink>
             <NavLink to="/bookings" className={navClass}>My Bookings</NavLink>
             {session.user.role === 'admin' && <NavLink to="/admin" className={navClass}>Manage</NavLink>}

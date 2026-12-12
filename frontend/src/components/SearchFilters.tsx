@@ -31,7 +31,7 @@ export function SearchFilters({ onSearch }: { onSearch: (query: Record<string, s
   }
 
   return (
-    <form onSubmit={submit} role="search" className="mb-8 grid gap-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200 sm:grid-cols-2 lg:grid-cols-4">
+    <form onSubmit={submit} role="search" className="mb-8 *:min-w-0 grid grid-cols-2 gap-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-5 lg:grid-cols-4">
       <Field label="Name" placeholder="Any event" {...bind('name')} />
       <Field label="Venue" placeholder="Anywhere" {...bind('venue')} />
       <Select label="Category" {...bind('category')}>
@@ -42,7 +42,7 @@ export function SearchFilters({ onSearch }: { onSearch: (query: Record<string, s
       <Field label="To" type="date" {...bind('to')} />
       <Field label="Min price" type="number" min={0} {...bind('minPrice')} />
       <Field label="Max price" type="number" min={0} {...bind('maxPrice')} />
-      <div className="flex items-end gap-2">
+      <div className="col-span-2 flex items-end gap-2 sm:col-span-1">
         <button className={`${button.primary} flex-1`}>Search</button>
         <button type="button" className={button.secondary} onClick={reset}>Reset</button>
       </div>
