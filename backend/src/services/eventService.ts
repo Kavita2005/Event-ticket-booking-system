@@ -1,4 +1,4 @@
-import type { Event, EventDetails } from '../domain';
+import type { Event, EventDetails, EventFilters } from '../domain';
 import { conflict, notFound } from '../errors';
 import type { EventRepository } from '../repositories/eventRepository';
 
@@ -15,6 +15,12 @@ export class EventService {
 
   listUpcoming(): Event[] {
     return this.events.findUpcoming(this.clock());
+  }
+
+  /** Past events are left out unless the caller asks for a date range. */
+  search(filters: EventFilters): Event[] {
+    const from = filters.from ?? (filters.to ? undefined : this.clock().toISOString());
+    return this.events.search({ ...filters, from });
   }
 
   get(id: number): Event {

@@ -1,5 +1,5 @@
 import type { Db } from '../db/database';
-import { Event, EventDetails, toPaise, toRupees } from '../domain';
+import { Event, EventDetails, EventFilters, toPaise, toRupees } from '../domain';
 
 const COLUMNS = `id, code, name, venue, category, starts_at AS startsAt,
   price_paise AS pricePaise, seats_available AS seatsAvailable`;
@@ -11,6 +11,9 @@ const toParams = ({ ticketPrice, ...details }: EventDetails) => ({
   ...details,
   pricePaise: toPaise(ticketPrice),
 });
+
+/** Builds a "contains" pattern in which the user's own % and _ are literal. */
+const contains = (term: string) => `%${term.replace(/[\\%_]/g, '\\$&')}%`;
 
 export class EventRepository {
   constructor(private readonly db: Db) {}
@@ -25,6 +28,23 @@ export class EventRepository {
 
   findUpcoming(now: Date): Event[] {
     return this.select('starts_at > ?', [now.toISOString()]);
+  }
+
+  search(filters: EventFilters): Event[] {
+    const clauses: [string, unknown][] = [
+      ["name LIKE ? ESCAPE '\\'", filters.name && contains(filters.name)],
+      ["venue LIKE ? ESCAPE '\\'", filters.venue && contains(filters.venue)],
+      ['category = ?', filters.category],
+      ['starts_at >= ?', filters.from],
+      ['starts_at <= ?', filters.to],
+      ['price_paise >= ?', filters.minPrice === undefined ? undefined : toPaise(filters.minPrice)],
+      ['price_paise <= ?', filters.maxPrice === undefined ? undefined : toPaise(filters.maxPrice)],
+    ];
+    const active = clauses.filter(([, value]) => value !== undefined);
+    return this.select(
+      active.map(([clause]) => clause).join(' AND ') || '1',
+      active.map(([, value]) => value),
+    );
   }
 
   insert(details: EventDetails): Event {
