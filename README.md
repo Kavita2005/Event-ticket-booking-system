@@ -5,7 +5,7 @@ event catalogue.
 
 - **Backend:** Node.js, TypeScript, Express 5, SQLite (built into Node), JWT, Zod
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS 4, React Router
-- **Tests:** Vitest, Supertest, React Testing Library (83 backend + 20 frontend tests, see the
+- **Tests:** Vitest, Supertest, React Testing Library (84 backend + 20 frontend tests, see the
   [test report](docs/test-report.md))
 
 ## Running it locally

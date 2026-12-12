@@ -1,6 +1,6 @@
 # Test report
 
-Generated on 2026-12-12 13:56 UTC with Node v22.23.5. Reproduce with `npm run test:coverage` in each folder.
+Generated on 2026-12-12 13:58 UTC with Node v22.23.5. Reproduce with `npm run test:coverage` in each folder.
 
 ## backend
 
@@ -16,6 +16,7 @@ Generated on 2026-12-12 13:56 UTC with Node v22.23.5. Reproduce with `npm run te
  ✓ tests/bookings.test.ts > POST /api/events/:id/book > rejects more tickets than there are seats
  ✓ tests/bookings.test.ts > POST /api/events/:id/book > refuses once the event has started (2030-02-01T18:00:00.000Z)
  ✓ tests/bookings.test.ts > POST /api/events/:id/book > refuses once the event has started (2030-03-01T00:00:00.000Z)
+ ✓ tests/bookings.test.ts > POST /api/events/:id/book > gives the seats back if the booking record cannot be saved
  ✓ tests/bookings.test.ts > POST /api/events/:id/book > returns 404 for an unknown event
  ✓ tests/bookings.test.ts > POST /api/events/:id/book > requires a token
  ✓ tests/bookings.test.ts > GET /api/bookings/me > returns only the caller's bookings, newest first
@@ -89,22 +90,20 @@ Generated on 2026-12-12 13:56 UTC with Node v22.23.5. Reproduce with `npm run te
  ✓ tests/search.test.ts > GET /api/events/search > rejects {"minPrice":"900","maxPrice":"100"}
  ✓ tests/search.test.ts > GET /api/events/search > rejects {"from":"2030-05-01","to":"2030-04-01"}
  Test Files  5 passed (5)
-      Tests  83 passed (83)
+      Tests  84 passed (84)
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   94.98 |    83.33 |   94.84 |   95.17 |                   
+All files          |   95.83 |    84.44 |   94.84 |   96.13 |                   
  src               |      78 |    33.33 |   68.75 |   76.92 |                   
   app.ts           |   93.33 |        0 |      50 |   93.33 | 25                
   config.ts        |       0 |        0 |       0 |       0 | 3-16              
   validation.ts    |     100 |    83.33 |     100 |     100 | 6                 
- src/http          |    90.9 |    93.75 |     100 |   89.47 |                   
-  errorHandler.ts  |   71.42 |       75 |     100 |   71.42 | 11-12             
  src/http/routes   |     100 |     90.9 |     100 |     100 |                   
   eventSchemas.ts  |     100 |     90.9 |     100 |     100 | 31                
  src/repositories  |     100 |    91.66 |     100 |     100 |                   
-  ...Repository.ts |     100 |       90 |     100 |     100 | 45                
+  ...Repository.ts |     100 |       90 |     100 |     100 | 46                
  src/services      |     100 |    94.44 |     100 |     100 |                   
   ...ingService.ts |     100 |    93.75 |     100 |     100 | 24                
   eventService.ts  |     100 |    92.85 |     100 |     100 | 26                
